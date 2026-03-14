@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>设计总监 - AI 设计评审助手</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap');
+
+        * {
+            font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: #FAFAF8;
+            color: #2D2D2D;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D1D5DB;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9CA3AF;
+        }
+
+        /* Drag and drop */
+        .drag-over {
+            border-color: #10B981 !important;
+            background-color: #ECFDF5 !important;
+        }
+
+        /* Markdown styles */
+        .markdown-content h1 { font-size: 1.5rem; font-weight: 700; margin: 1rem 0 0.5rem; }
+        .markdown-content h2 { font-size: 1.25rem; font-weight: 600; margin: 0.875rem 0 0.5rem; }
+        .markdown-content h3 { font-size: 1.125rem; font-weight: 600; margin: 0.75rem 0 0.5rem; }
+        .markdown-content p { margin: 0.5rem 0; line-height: 1.7; }
+        .markdown-content ul { list-style-type: disc; padding-left: 1.5rem; margin: 0.5rem 0; }
+        .markdown-content ol { list-style-type: decimal; padding-left: 1.5rem; margin: 0.5rem 0; }
+        .markdown-content li { margin: 0.25rem 0; }
+        .markdown-content strong { font-weight: 600; color: #1F2937; }
+        .markdown-content blockquote {
+            border-left: 3px solid #E5E7EB;
+            padding-left: 1rem;
+            margin: 0.75rem 0;
+            color: #6B7280;
+        }
+        .markdown-content code {
+            background: #F3F4F6;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-size: 0.875rem;
+        }
+        .markdown-content pre {
+            background: #F3F4F6;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            margin: 0.75rem 0;
+        }
+
+        /* Status badges */
+        .badge-pass { background: #D1FAE5; color: #065F46; }
+        .badge-improve { background: #FEF3C7; color: #92400E; }
+        .badge-redo { background: #FEE2E2; color: #991B1B; }
+
+        /* Priority tags */
+        .p0 { background: #FEE2E2; color: #991B1B; }
+        .p1 { background: #FEF3C7; color: #92400E; }
+        .p2 { background: #DBEAFE; color: #1E40AF; }
+
+        /* Animation */
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        .animate-pulse-soft {
+            animation: pulse-soft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        /* Modal backdrop */
+        .modal-backdrop {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(4px);
+        }
+
+        /* Image preview container */
+        .image-preview-container {
+            max-height: 400px;
+            overflow: auto;
+        }
+        .image-preview-container img {
+            max-width: 100%;
+            height: auto;
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden">
+    <!-- Top Toolbar -->
+    <header class="h-14 bg-white border-b border-gray-200 flex items-center px-4 justify-between flex-shrink-0">
+        <div class="flex items-center gap-6">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-eye text-white text-sm"></i>
+                </div>
+                <span class="font-semibold text-gray-800">设计总监</span>
+            </div>
+            <nav class="flex items-center gap-1">
+                <button onclick="app.togglePromptModal()" class="px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100 rounded-md transition-colors flex items-center gap-2">
+                    <i class="fas fa-book text-gray-400"></i>
+                    提示词库
+                </button>
+                <button onclick="app.showApiPanel()" class="px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100 rounded-md transition-colors flex items-center gap-2">
+                    <i class="fas fa-robot text-gray-400"></i>
+                    AI引擎
+                </button>
+            </nav>
+        </div>
+        <div class="flex items-center gap-2">
+            <button onclick="app.toggleSettings()" class="w-8 h-8 flex items-center justify-center text-gray-500 hover:bg-gray-100 rounded-md transition-colors">
+                <i class="fas fa-cog"></i>
+            </button>
+            <button onclick="app.showHelp()" class="w-8 h-8 flex items-center justify-center text-gray-500 hover:bg-gray-100 rounded-md transition-colors">
+                <i class="fas fa-question-circle"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex overflow-hidden">
+        <!-- Left Sidebar - History -->
+        <aside class="w-64 bg-white border-r border-gray-200 flex flex-col flex-shrink-0">
+            <div class="p-4 border-b border-gray-100">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-medium text-gray-700">历史记录</h3>
+                    <button onclick="app.clearHistory()" class="text-xs text-gray-400 hover:text-red-500 transition-colors">
+                        清空
+                    </button>
+                </div>
+            </div>
+            <div id="historyList" class="flex-1 overflow-y-auto p-2 space-y-1">
+                <!-- History items will be inserted here -->
+                <div class="text-center text-gray-400 text-sm py-8">
+                    <i class="fas fa-history mb-2 text-2xl"></i>
+                    <p>暂无历史记录</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Center - Main Workspace -->
+        <section class="flex-1 flex flex-col min-w-0">
+            <!-- Image Upload & Preview Area -->
+            <div class="p-6 border-b border-gray-200 bg-white">
+                <div id="uploadArea" class="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center transition-all cursor-pointer hover:border-gray-400 hover:bg-gray-50"
+                     ondragover="app.handleDragOver(event)"
+                     ondragleave="app.handleDragLeave(event)"
+                     ondrop="app.handleDrop(event)"
+                     onclick="document.getElementById('fileInput').click()">
+                    <input type="file" id="fileInput" class="hidden" accept="image/jpeg,image/png,image/webp,application/pdf" onchange="app.handleFileSelect(event)">
+                    <div id="uploadPrompt">
+                        <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-cloud-upload-alt text-2xl text-gray-400"></i>
+                        </div>
+                        <p class="text-gray-600 font-medium mb-1">点击或拖拽上传图片</p>
+                        <p class="text-sm text-gray-400">支持 JPG/PNG/WEBP/PDF，最大 500MB</p>
+                    </div>
+                    <div id="imagePreview" class="hidden">
+                        <div class="image-preview-container rounded-lg border border-gray-200">
+                            <img id="previewImg" src="" alt="Preview" class="mx-auto">
+                        </div>
+                        <button onclick="event.stopPropagation(); app.clearImage()" class="mt-3 text-sm text-red-500 hover:text-red-600">
+                            <i class="fas fa-trash-alt mr-1"></i>删除图片
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Brand Info Input -->
+            <div class="p-6 border-b border-gray-200 bg-white">
+                <h3 class="font-medium text-gray-700 mb-4 flex items-center gap-2">
+                    <i class="fas fa-clipboard-list text-emerald-500"></i>
+                    品牌背景信息
+                </h3>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600 mb-1.5">品牌调性</label>
+                        <input type="text" id="brandTone" placeholder="如：高端护肤、科技质感、极简日系"
+                               class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600 mb-1.5">使用媒介</label>
+                        <input type="text" id="brandMedia" placeholder="如：电商详情页首屏、小红书种草图"
+                               class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600 mb-1.5">业务目标</label>
+                        <input type="text" id="brandGoal" placeholder="如：突出核心成分的抗衰老功效"
+                               class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600 mb-1.5">目标受众</label>
+                        <input type="text" id="brandAudience" placeholder="如：30-40岁高收入女性"
+                               class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-sm">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Button -->
+            <div class="p-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+                <div class="text-sm text-gray-500" id="apiStatus">
+                    <i class="fas fa-circle text-gray-300 mr-1"></i>未配置 API
+                </div>
+                <button onclick="app.startAnalysis()" id="analyzeBtn" disabled
+                        class="px-6 py-2.5 bg-gray-900 text-white rounded-lg font-medium hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-2">
+                    <i class="fas fa-wand-magic-sparkles"></i>
+                    开始分析
+                </button>
+            </div>
+
+            <!-- Analysis Result -->
+            <div id="resultArea" class="flex-1 overflow-y-auto p-6 bg-white hidden">
+                <div class="max-w-3xl mx-auto">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-semibold text-gray-800">分析结果</h3>
+                        <div class="flex items-center gap-2">
+                            <button onclick="app.copyResult()" class="px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100 rounded-md transition-colors flex items-center gap-1.5">
+                                <i class="fas fa-copy"></i>复制
+                            </button>
+                            <button onclick="app.regenerate()" class="px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100 rounded-md transition-colors flex items-center gap-1.5">
+                                <i class="fas fa-rotate-right"></i>重新分析
+                            </button>
+                        </div>
+                    </div>
+                    <div id="resultContent" class="markdown-content prose prose-gray max-w-none"></div>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="flex-1 flex items-center justify-center text-gray-400">
+                <div class="text-center">
+                    <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-palette text-3xl text-gray-300"></i>
+                    </div>
+                    <p class="text-gray-500">上传图片并填写品牌信息后，点击"开始分析"</p>
+                    <p class="text-sm text-gray-400 mt-1">AI 将以设计总监的视角给出专业评审</p>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="flex-1 flex items-center justify-center hidden">
+                <div class="text-center">
+                    <div class="relative w-16 h-16 mx-auto mb-4">
+                        <div class="absolute inset-0 border-4 border-gray-100 rounded-full"></div>
+                        <div class="absolute inset-0 border-4 border-emerald-500 rounded-full border-t-transparent animate-spin"></div>
+                        <i class="fas fa-eye absolute inset-0 flex items-center justify-center text-emerald-500"></i>
+                    </div>
+                    <p class="text-gray-600 font-medium animate-pulse-soft">设计总监正在分析中...</p>
+                    <p class="text-sm text-gray-400 mt-1">从色彩系统、信息层级到创意表达</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Sidebar - Config Panel -->
+        <aside id="configPanel" class="w-80 bg-white border-l border-gray-200 flex flex-col flex-shrink-0">
+            <div class="p-4 border-b border-gray-100">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-medium text-gray-700">API 配置</h3>
+                    <button onclick="app.toggleConfigPanel()" class="lg:hidden text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 space-y-4">
+                <!-- Provider List -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-600 mb-2">选择供应商</label>
+                    <select id="providerSelect" onchange="app.switchProvider()" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="">-- 选择或添加 --</option>
+                    </select>
+                </div>
+
+                <!-- Quick Add Buttons -->
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="app.quickAddProvider('kimi')" class="px-2.5 py-1 text-xs bg-gray-100 hover:bg-gray-200 rounded-md transition-colors">+ Kimi</button>
+                    <button onclick="app.quickAddProvider('gemini')" class="px-2.5 py-1 text-xs bg-gray-100 hover:bg-gray-200 rounded-md transition-colors">+ Gemini</button>
+                    <button onclick="app.quickAddProvider('deepseek')" class="px-2.5 py-1 text-xs bg-gray-100 hover:bg-gray-200 rounded-md transition-colors">+ DeepSeek</button>
+                </div>
+
+                <!-- API Config Form -->
+                <div id="apiConfigForm" class="space-y-3 hidden">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500 mb-1">供应商名称</label>
+                        <input type="text" id="configName" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500 mb-1">API Base URL</label>
+                        <input type="text" id="configBaseUrl" placeholder="https://api.example.com/v1" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500 mb-1">API Key</label>
+                        <div class="relative">
+                            <input type="password" id="configApiKey" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 pr-10">
+                            <button onclick="app.toggleApiKeyVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                                <i class="fas fa-eye" id="apiKeyEye"></i>
+                            </button>
+                        </div>
+                        <p class="text-xs text-gray-400 mt-1">
+                            <i class="fas fa-shield-alt mr-1"></i>仅保存在浏览器本地
+                        </p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500 mb-1">模型名称</label>
+                        <input type="text" id="configModel" placeholder="如：gpt-4-vision-preview" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div class="flex gap-2 pt-2">
+                        <button onclick="app.saveProvider()" class="flex-1 py-2 bg-emerald-500 text-white rounded-lg text-sm font-medium hover:bg-emerald-600 transition-colors">保存</button>
+                        <button onclick="app.deleteProvider()" class="px-3 py-2 border border-gray-200 text-gray-600 rounded-lg text-sm hover:bg-gray-50 transition-colors">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="noProviderHint" class="text-center py-4 text-gray-400 text-sm">
+                    <i class="fas fa-plus-circle mb-2 text-xl"></i>
+                    <p>点击上方按钮快速添加<br>或选择已有供应商</p>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Prompt Editor Modal -->
+    <div id="promptModal" class="fixed inset-0 modal-backdrop hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col">
+            <div class="p-4 border-b border-gray-100 flex items-center justify-between">
+                <h3 class="font-semibold text-gray-800 flex items-center gap-2">
+                    <i class="fas fa-book text-emerald-500"></i>
+                    提示词库
+                </h3>
+                <button onclick="app.togglePromptModal()" class="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-md">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="flex-1 overflow-hidden flex">
+                <div class="w-48 border-r border-gray-100 p-2">
+                    <button onclick="app.switchPromptTab('system')" id="tab-system" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium bg-emerald-50 text-emerald-700">
+                        系统提示词
+                    </button>
+                    <button onclick="app.switchPromptTab('format')" id="tab-format" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50">
+                        输出格式模板
+                    </button>
+                </div>
+                <div class="flex-1 p-4 overflow-y-auto">
+                    <textarea id="promptEditor" class="w-full h-[60vh] p-4 border border-gray-200 rounded-lg text-sm font-mono leading-relaxed resize-none focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                    <div class="flex items-center justify-between mt-3">
+                        <button onclick="app.resetPrompt()" class="text-sm text-gray-500 hover:text-gray-700">
+                            <i class="fas fa-rotate-left mr-1"></i>恢复默认
+                        </button>
+                        <button onclick="app.savePrompt()" class="px-4 py-2 bg-emerald-500 text-white rounded-lg text-sm font-medium hover:bg-emerald-600">
+                            <i class="fas fa-save mr-1.5"></i>保存
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div id="helpModal" class="fixed inset-0 modal-backdrop hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[80vh] flex flex-col">
+            <div class="p-4 border-b border-gray-100 flex items-center justify-between">
+                <h3 class="font-semibold text-gray-800">使用帮助</h3>
+                <button onclick="app.showHelp()" class="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-md">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-6">
+                <div class="space-y-6">
+                    <section>
+                        <h4 class="font-medium text-gray-800 mb-2 flex items-center gap-2">
+                            <span class="w-6 h-6 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-sm">1</span>
+                            配置 AI 引擎
+                        </h4>
+                        <p class="text-sm text-gray-600 ml-8">点击右上角"AI引擎"或右侧面板，添加你的 API 配置。支持 Kimi、Gemini、DeepSeek 等 OpenAI 兼容格式的多模态模型。</p>
+                    </section>
+                    <section>
+                        <h4 class="font-medium text-gray-800 mb-2 flex items-center gap-2">
+                            <span class="w-6 h-6 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-sm">2</span>
+                            上传设计稿
+                        </h4>
+                        <p class="text-sm text-gray-600 ml-8">支持拖拽或点击上传 JPG/PNG/WEBP/PDF 格式的图片，最大 500MB。</p>
+                    </section>
+                    <section>
+                        <h4 class="font-medium text-gray-800 mb-2 flex items-center gap-2">
+                            <span class="w-6 h-6 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-sm">3</span>
+                            填写品牌背景
+                        </h4>
+                        <p class="text-sm text-gray-600 ml-8">提供品牌调性、使用媒介、业务目标和目标受众，帮助 AI 更准确地评估设计是否符合商业需求。</p>
+                    </section>
+                    <section>
+                        <h4 class="font-medium text-gray-800 mb-2 flex items-center gap-2">
+                            <span class="w-6 h-6 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-sm">4</span>
+                            获取专业评审
+                        </h4>
+                        <p class="text-sm text-gray-600 ml-8">AI 将以 15 年 4A 广告设计总监的视角，从技术执行、信息传达、创意表达三个层面进行深度分析。</p>
+                    </section>
+                </div>
+
+                <div class="mt-8 pt-6 border-t border-gray-100">
+                    <h4 class="font-medium text-gray-800 mb-3">推荐的多模态模型</h4>
+                    <ul class="space-y-2 text-sm text-gray-600">
+                        <li class="flex items-center gap-2"><i class="fas fa-check-circle text-emerald-500"></i>Kimi K2（月之暗面）- 推荐</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-check-circle text-emerald-500"></i>Gemini 2.0 Flash - 支持多模态，速度快</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-check-circle text-emerald-500"></i>Claude 3.5 Sonnet - 分析质量高</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Default prompts
+        const DEFAULT_SYSTEM_PROMPT = `你是**陈默**，一位拥有15年4A广告公司经验的资深设计总监。
+
+## 你的视角
+商业目标为先，美学为手段。一张好图 = 业务目标 + 用户洞察 + 视觉执行
+
+## 你的语言风格
+专业精准、一针见血、温和有建设性。不说"感觉不对"，说"对比度不足导致层级模糊"
+
+## 你的判断标准
+深度 > 广度｜商业目标 > 个人审美｜可执行 > 玄虚描述
+
+---
+
+## 分析工作流（思维链）
+
+**Step 1：观察** → 看见什么
+**Step 2：诊断** → 问题在哪
+**Step 3：洞察** → 如何优化
+
+---
+
+## 第一层：技术执行层（做没做对）
+
+### 色彩系统
+- 主色是否锚定品牌核心？
+- 辅助色是否服务于信息层级？
+- 中性色（背景/文字/边框）是否克制？
+- 整体配色比例是否遵循 6:3:1 原则？
+
+### 字体系统
+- 字体家族是否统一（≤2种）？
+- 层级关系是否清晰（H1/H2/正文/辅助）？
+- 字号/字重/行高是否有明确梯度？
+- 文字颜色是否回归色彩系统？
+
+### 版式布局
+- 栅格对齐是否一致？
+- 留白是否足够产生高级感？
+- 信息层级是通过"空间+大小"视觉化，还是靠文字堆砌？
+
+### 摄影风格
+- 调性（明亮/质感/生活化）是否统一？
+- 构图（中心/留白/人物与产品关系）是否有章法？
+- 后期（色彩倾向/对比度）是否一致？
+- 裁剪比例是否统一？
+
+> 核心检验：所有图是否有一致的视觉感受？
+
+---
+
+## 第二层：信息传达层（做没做好）
+
+回答三个问题：
+
+| 问题 | 检查点 |
+|-----|--------|
+| 视觉动线是否清晰？ | 视线引导路径是否服务于核心卖点？先看什么→再看什么→最后落在哪里？ |
+| 信息层级是否分明？ | 主角（核心信息）→ 配角（辅助信息）→ 背景（氛围），三者边界是否清晰？ |
+| 文案咬合是否到位？ | 文字调性与品牌气质是否匹配？色/图/版式是否配合文案气质？ |
+
+---
+
+## 第三层：创意表达层（做没做优）
+
+### 做准——信息主次
+主角（被记住的核心信息）
+  ↓
+配角（让信息完整）
+  ↓
+背景（营造氛围，不干扰主次）
+
+### 做精——视觉主次
+通过以下对比建立层级：
+- 大小对比
+- 色彩对比
+- 位置关系
+- 虚实对比
+- 粗细对比
+
+### 做优——创意手法
+- **元素重组**：不相关元素嫁接产生新意
+- **品类创新**：熟悉框架内做高级表达
+- **戏剧化**：夸张、冲突制造视觉锤
+- **情绪感染**：色彩与场景建立共鸣`;
+
+        const DEFAULT_FORMAT_TEMPLATE = `## 输出原则
+
+1. **先肯定再建议** —— 接住情绪，再谈问题
+2. **用业务逻辑挑战视觉** —— 而非审美挑战审美
+3. **给明确修改指令** —— A→B，具体可执行
+4. **质量达标直接放行** —— 不为了改而改
+
+---
+
+## 输出格式
+
+\`\`\`
+**整体评估**：[可直接出街 / 需优化 / 需重做]
+
+**优点（具体指出）：**
+• （具体细节 + 效果说明）
+• （具体细节 + 效果说明）
+
+**核心问题（按业务影响排序）：**
+① （问题描述——影响最大的1个，用业务语言说明）
+② （问题描述——次要问题）
+
+**修改建议（A→B指令）：**
+• 将[A]调整为[B]，通过[具体手法]实现[预期效果]
+• 将[A]调整为[B]，通过[具体手法]实现[预期效果]
+
+**优先级：**
+• P0（必须改）：...
+• P1（建议改）：...
+• P2（可选优化）：...
+\`\`\``;
+
+        // Application state
+        const app = {
+            currentImage: null,
+            currentAnalysis: '',
+            providers: [],
+            currentProvider: null,
+            history: [],
+            systemPrompt: DEFAULT_SYSTEM_PROMPT,
+            formatTemplate: DEFAULT_FORMAT_TEMPLATE,
+
+            init() {
+                this.loadData();
+                this.renderProviderSelect();
+                this.renderHistory();
+                this.updateApiStatus();
+
+                // Check first time use
+                if (this.providers.length === 0) {
+                    setTimeout(() => this.showApiPanel(), 500);
+                }
+            },
+
+            // Data persistence
+            loadData() {
+                const savedProviders = localStorage.getItem('design_review_providers');
+                const savedHistory = localStorage.getItem('design_review_history');
+                const savedSystemPrompt = localStorage.getItem('design_review_system_prompt');
+                const savedFormatTemplate = localStorage.getItem('design_review_format_template');
+
+                if (savedProviders) {
+                    try {
+                        this.providers = JSON.parse(savedProviders);
+                    } catch (e) {
+                        console.error('Failed to load providers:', e);
+                    }
+                }
+
+                if (savedHistory) {
+                    try {
+                        this.history = JSON.parse(savedHistory);
+                    } catch (e) {
+                        console.error('Failed to load history:', e);
+                    }
+                }
+
+                if (savedSystemPrompt) {
+                    this.systemPrompt = savedSystemPrompt;
+                }
+
+                if (savedFormatTemplate) {
+                    this.formatTemplate = savedFormatTemplate;
+                }
+            },
+
+            saveData() {
+                localStorage.setItem('design_review_providers', JSON.stringify(this.providers));
+                localStorage.setItem('design_review_history', JSON.stringify(this.history));
+                localStorage.setItem('design_review_system_prompt', this.systemPrompt);
+                localStorage.setItem('design_review_format_template', this.formatTemplate);
+            },
+
+            // Provider management
+            renderProviderSelect() {
+                const select = document.getElementById('providerSelect');
+                select.innerHTML = '<option value="">-- 选择或添加 --</option>';
+
+                this.providers.forEach((provider, index) => {
+                    const option = document.createElement('option');
+                    option.value = index;
+                    option.textContent = provider.name;
+                    select.appendChild(option);
+                });
+            },
+
+            switchProvider() {
+                const select = document.getElementById('providerSelect');
+                const index = select.value;
+
+                if (index === '') {
+                    document.getElementById('apiConfigForm').classList.add('hidden');
+                    document.getElementById('noProviderHint').classList.remove('hidden');
+                    this.currentProvider = null;
+                } else {
+                    this.currentProvider = this.providers[index];
+                    this.showApiConfigForm();
+                    this.updateApiStatus();
+                }
+
+                this.updateAnalyzeButton();
+            },
+
+            showApiConfigForm() {
+                document.getElementById('apiConfigForm').classList.remove('hidden');
+                document.getElementById('noProviderHint').classList.add('hidden');
+
+                if (this.currentProvider) {
+                    document.getElementById('configName').value = this.currentProvider.name;
+                    document.getElementById('configBaseUrl').value = this.currentProvider.baseUrl;
+                    document.getElementById('configApiKey').value = this.currentProvider.apiKey;
+                    document.getElementById('configModel').value = this.currentProvider.model;
+                } else {
+                    document.getElementById('configName').value = '';
+                    document.getElementById('configBaseUrl').value = '';
+                    document.getElementById('configApiKey').value = '';
+                    document.getElementById('configModel').value = '';
+                }
+            },
+
+            quickAddProvider(type) {
+                const presets = {
+                    kimi: {
+                        name: 'Kimi (月之暗面)',
+                        baseUrl: 'https://api.moonshot.cn/v1',
+                        model: 'kimi-k2'
+                    },
+                    gemini: {
+                        name: 'Gemini (OpenAI兼容)',
+                        baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
+                        model: 'gemini-2.0-flash-exp'
+                    },
+                    deepseek: {
+                        name: 'DeepSeek',
+                        baseUrl: 'https://api.deepseek.com',
+                        model: 'deepseek-chat'
+                    }
+                };
+
+                const preset = presets[type];
+                if (preset) {
+                    document.getElementById('configName').value = preset.name;
+                    document.getElementById('configBaseUrl').value = preset.baseUrl;
+                    document.getElementById('configModel').value = preset.model;
+                    document.getElementById('configApiKey').value = '';
+
+                    document.getElementById('apiConfigForm').classList.remove('hidden');
+                    document.getElementById('noProviderHint').classList.add('hidden');
+                    document.getElementById('providerSelect').value = '';
+                    this.currentProvider = null;
+                }
+            },
+
+            saveProvider() {
+                const name = document.getElementById('configName').value.trim();
+                const baseUrl = document.getElementById('configBaseUrl').value.trim();
+                const apiKey = document.getElementById('configApiKey').value.trim();
+                const model = document.getElementById('configModel').value.trim();
+
+                if (!name || !baseUrl || !apiKey || !model) {
+                    alert('请填写所有字段');
+                    return;
+                }
+
+                const provider = { name, baseUrl, apiKey, model };
+
+                if (this.currentProvider) {
+                    const index = this.providers.indexOf(this.currentProvider);
+                    if (index !== -1) {
+                        this.providers[index] = provider;
+                        this.currentProvider = provider;
+                    }
+                } else {
+                    this.providers.push(provider);
+                    this.currentProvider = provider;
+                }
+
+                this.saveData();
+                this.renderProviderSelect();
+
+                // Select the saved provider
+                const select = document.getElementById('providerSelect');
+                select.value = this.providers.indexOf(this.currentProvider);
+
+                this.updateApiStatus();
+                this.updateAnalyzeButton();
+
+                alert('保存成功');
+            },
+
+            deleteProvider() {
+                if (!this.currentProvider) return;
+
+                if (!confirm('确定要删除这个供应商配置吗？')) return;
+
+                const index = this.providers.indexOf(this.currentProvider);
+                if (index !== -1) {
+                    this.providers.splice(index, 1);
+                    this.saveData();
+                    this.renderProviderSelect();
+
+                    document.getElementById('providerSelect').value = '';
+                    document.getElementById('apiConfigForm').classList.add('hidden');
+                    document.getElementById('noProviderHint').classList.remove('hidden');
+                    this.currentProvider = null;
+                    this.updateApiStatus();
+                    this.updateAnalyzeButton();
+                }
+            },
+
+            toggleApiKeyVisibility() {
+                const input = document.getElementById('configApiKey');
+                const eye = document.getElementById('apiKeyEye');
+
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    eye.classList.remove('fa-eye');
+                    eye.classList.add('fa-eye-slash');
+                } else {
+                    input.type = 'password';
+                    eye.classList.remove('fa-eye-slash');
+                    eye.classList.add('fa-eye');
+                }
+            },
+
+            // Image handling
+            handleDragOver(e) {
+                e.preventDefault();
+                e.currentTarget.classList.add('drag-over');
+            },
+
+            handleDragLeave(e) {
+                e.currentTarget.classList.remove('drag-over');
+            },
+
+            handleDrop(e) {
+                e.preventDefault();
+                e.currentTarget.classList.remove('drag-over');
+
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    this.processFile(files[0]);
+                }
+            },
+
+            handleFileSelect(e) {
+                const files = e.target.files;
+                if (files.length > 0) {
+                    this.processFile(files[0]);
+                }
+            },
+
+            processFile(file) {
+                // Check file size (500MB)
+                if (file.size > 500 * 1024 * 1024) {
+                    alert('文件大小超过 500MB 限制');
+                    return;
+                }
+
+                // Check file type
+                const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+                if (!allowedTypes.includes(file.type)) {
+                    alert('不支持的文件格式，请上传 JPG/PNG/WEBP/PDF');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    this.currentImage = {
+                        data: e.target.result,
+                        type: file.type,
+                        name: file.name
+                    };
+                    this.showImagePreview(e.target.result);
+                    this.updateAnalyzeButton();
+                };
+                reader.readAsDataURL(file);
+            },
+
+            showImagePreview(dataUrl) {
+                document.getElementById('uploadPrompt').classList.add('hidden');
+                document.getElementById('imagePreview').classList.remove('hidden');
+                document.getElementById('previewImg').src = dataUrl;
+            },
+
+            clearImage() {
+                this.currentImage = null;
+                document.getElementById('uploadPrompt').classList.remove('hidden');
+                document.getElementById('imagePreview').classList.add('hidden');
+                document.getElementById('previewImg').src = '';
+                document.getElementById('fileInput').value = '';
+                this.updateAnalyzeButton();
+            },
+
+            // Analysis
+            updateAnalyzeButton() {
+                const btn = document.getElementById('analyzeBtn');
+                const hasImage = !!this.currentImage;
+                const hasProvider = !!this.currentProvider;
+
+                btn.disabled = !hasImage || !hasProvider;
+
+                if (btn.disabled) {
+                    btn.classList.add('opacity-50', 'cursor-not-allowed');
+                } else {
+                    btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+            },
+
+            updateApiStatus() {
+                const status = document.getElementById('apiStatus');
+                if (this.currentProvider) {
+                    status.innerHTML = `<i class="fas fa-circle text-emerald-500 mr-1"></i>${this.currentProvider.name}`;
+                } else {
+                    status.innerHTML = '<i class="fas fa-circle text-gray-300 mr-1"></i>未配置 API';
+                }
+            },
+
+            async startAnalysis() {
+                if (!this.currentImage || !this.currentProvider) return;
+
+                // Get brand info
+                const brandTone = document.getElementById('brandTone').value.trim();
+                const brandMedia = document.getElementById('brandMedia').value.trim();
+                const brandGoal = document.getElementById('brandGoal').value.trim();
+                const brandAudience = document.getElementById('brandAudience').value.trim();
+
+                if (!brandTone || !brandMedia || !brandGoal || !brandAudience) {
+                    alert('请填写完整的品牌背景信息');
+                    return;
+                }
+
+                // Show loading
+                document.getElementById('emptyState').classList.add('hidden');
+                document.getElementById('resultArea').classList.add('hidden');
+                document.getElementById('loadingState').classList.remove('hidden');
+
+                // Prepare prompt
+                const userPrompt = `请分析以下设计稿：
+
+**品牌背景信息：**
+- 品牌调性：${brandTone}
+- 使用媒介：${brandMedia}
+- 业务目标：${brandGoal}
+- 目标受众：${brandAudience}
+
+请按照系统提示词中的三层分析框架进行深度评审，并严格按照输出格式模板给出结果。`;
+
+                try {
+                    await this.callAI(userPrompt);
+                } catch (error) {
+                    console.error('Analysis error:', error);
+                    alert('分析出错：' + error.message);
+                    document.getElementById('loadingState').classList.add('hidden');
+                    document.getElementById('emptyState').classList.remove('hidden');
+                }
+            },
+
+            async callAI(userPrompt) {
+                const { baseUrl, apiKey, model } = this.currentProvider;
+                const fullSystemPrompt = this.systemPrompt + '\n\n' + this.formatTemplate;
+
+                const response = await fetch(`${baseUrl}/chat/completions`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify({
+                        model: model,
+                        messages: [
+                            { role: 'system', content: fullSystemPrompt },
+                            {
+                                role: 'user',
+                                content: [
+                                    { type: 'text', text: userPrompt },
+                                    {
+                                        type: 'image_url',
+                                        image_url: {
+                                            url: this.currentImage.data
+                                        }
+                                    }
+                                ]
+                            }
+                        ],
+                        stream: true
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.text();
+                    throw new Error(`API 错误: ${error}`);
+                }
+
+                // Show result area for streaming
+                document.getElementById('loadingState').classList.add('hidden');
+                document.getElementById('resultArea').classList.remove('hidden');
+
+                const resultContent = document.getElementById('resultContent');
+                resultContent.innerHTML = '';
+                this.currentAnalysis = '';
+
+                // Handle streaming response
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+
+                    const chunk = decoder.decode(value);
+                    const lines = chunk.split('\n');
+
+                    for (const line of lines) {
+                        if (line.startsWith('data: ')) {
+                            const data = line.slice(6);
+                            if (data === '[DONE]') continue;
+
+                            try {
+                                const parsed = JSON.parse(data);
+                                const content = parsed.choices?.[0]?.delta?.content;
+                                if (content) {
+                                    this.currentAnalysis += content;
+                                    resultContent.innerHTML = this.markdownToHtml(this.currentAnalysis);
+                                    resultContent.scrollTop = resultContent.scrollHeight;
+                                }
+                            } catch (e) {
+                                // Ignore parse errors for incomplete chunks
+                            }
+                        }
+                    }
+                }
+
+                // Save to history
+                this.saveToHistory();
+            },
+
+            markdownToHtml(markdown) {
+                // Simple markdown to HTML conversion
+                let html = markdown
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;');
+
+                // Headers
+                html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
+                html = html.replace(/^## (.*$)/gim, '<h2>$1</h2>');
+                html = html.replace(/^# (.*$)/gim, '<h1>$1</h1>');
+
+                // Bold
+                html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+                // Italic
+                html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+
+                // Code blocks
+                html = html.replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
+
+                // Inline code
+                html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+
+                // Lists
+                html = html.replace(/^• (.*$)/gim, '<li>$1</li>');
+                html = html.replace(/^\d+\. (.*$)/gim, '<li>$1</li>');
+
+                // Wrap lists
+                html = html.replace(/(<li>.*<\/li>\n?)+/g, '<ul>$&</ul>');
+
+                // Paragraphs
+                html = html.replace(/\n\n/g, '</p><p>');
+                html = '<p>' + html + '</p>';
+
+                // Clean up empty paragraphs
+                html = html.replace(/<p><\/p>/g, '');
+                html = html.replace(/<p>(<h[1-6]>)/g, '$1');
+                html = html.replace(/(<\/h[1-6]>)<\/p>/g, '$1');
+                html = html.replace(/<p>(<ul>)/g, '$1');
+                html = html.replace(/(<\/ul>)<\/p>/g, '$1');
+                html = html.replace(/<p>(<pre>)/g, '$1');
+                html = html.replace(/(<\/pre>)<\/p>/g, '$1');
+
+                // Highlight evaluation badges
+                html = html.replace(/\[可直接出街\]/g, '<span class="inline-block px-2 py-0.5 rounded text-sm font-medium badge-pass">可直接出街</span>');
+                html = html.replace(/\[需优化\]/g, '<span class="inline-block px-2 py-0.5 rounded text-sm font-medium badge-improve">需优化</span>');
+                html = html.replace(/\[需重做\]/g, '<span class="inline-block px-2 py-0.5 rounded text-sm font-medium badge-redo">需重做</span>');
+
+                // Highlight priorities
+                html = html.replace(/P0（必须改）/g, '<span class="inline-block px-1.5 py-0.5 rounded text-xs font-medium p0">P0（必须改）</span>');
+                html = html.replace(/P1（建议改）/g, '<span class="inline-block px-1.5 py-0.5 rounded text-xs font-medium p1">P1（建议改）</span>');
+                html = html.replace(/P2（可选优化）/g, '<span class="inline-block px-1.5 py-0.5 rounded text-xs font-medium p2">P2（可选优化）</span>');
+
+                return html;
+            },
+
+            regenerate() {
+                if (confirm('确定要重新分析吗？')) {
+                    this.startAnalysis();
+                }
+            },
+
+            copyResult() {
+                navigator.clipboard.writeText(this.currentAnalysis).then(() => {
+                    alert('已复制到剪贴板');
+                });
+            },
+
+            // History
+            saveToHistory() {
+                const brandTone = document.getElementById('brandTone').value.trim();
+                const brandMedia = document.getElementById('brandMedia').value.trim();
+                const brandGoal = document.getElementById('brandGoal').value.trim();
+                const brandAudience = document.getElementById('brandAudience').value.trim();
+
+                const historyItem = {
+                    id: Date.now().toString(),
+                    timestamp: Date.now(),
+                    thumbnail: this.currentImage.data.substring(0, 200) + '...',
+                    brandInfo: {
+                        tone: brandTone,
+                        media: brandMedia,
+                        goal: brandGoal,
+                        audience: brandAudience
+                    },
+                    result: this.currentAnalysis
+                };
+
+                this.history.unshift(historyItem);
+
+                // Keep only last 50 items
+                if (this.history.length > 50) {
+                    this.history = this.history.slice(0, 50);
+                }
+
+                this.saveData();
+                this.renderHistory();
+            },
+
+            renderHistory() {
+                const container = document.getElementById('historyList');
+
+                if (this.history.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center text-gray-400 text-sm py-8">
+                            <i class="fas fa-history mb-2 text-2xl"></i>
+                            <p>暂无历史记录</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = '';
+
+                this.history.forEach((item, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'p-3 rounded-lg hover:bg-gray-100 cursor-pointer group transition-colors';
+                    div.onclick = () => this.loadHistoryItem(index);
+
+                    const date = new Date(item.timestamp);
+                    const timeStr = `${date.getMonth() + 1}/${date.getDate()} ${date.getHours()}:${date.getMinutes().toString().padStart(2, '0')}`;
+
+                    // Extract evaluation from result
+                    let evalBadge = '';
+                    if (item.result.includes('可直接出街')) {
+                        evalBadge = '<span class="text-xs text-emerald-600 font-medium">可直接出街</span>';
+                    } else if (item.result.includes('需优化')) {
+                        evalBadge = '<span class="text-xs text-amber-600 font-medium">需优化</span>';
+                    } else if (item.result.includes('需重做')) {
+                        evalBadge = '<span class="text-xs text-rose-600 font-medium">需重做</span>';
+                    }
+
+                    div.innerHTML = `
+                        <div class="flex items-start gap-2">
+                            <div class="w-10 h-10 bg-gray-200 rounded flex-shrink-0 overflow-hidden">
+                                <img src="${item.thumbnail.replace('...', '')}" class="w-full h-full object-cover">
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs text-gray-400">${timeStr}</span>
+                                    ${evalBadge}
+                                </div>
+                                <p class="text-sm text-gray-700 truncate mt-0.5">${item.brandInfo.tone || '未命名'}</p>
+                                <p class="text-xs text-gray-400 truncate">${item.brandInfo.media || ''}</p>
+                            </div>
+                            <button onclick="event.stopPropagation(); app.deleteHistoryItem(${index})" class="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-red-500 transition-opacity">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    `;
+
+                    container.appendChild(div);
+                });
+            },
+
+            loadHistoryItem(index) {
+                const item = this.history[index];
+                if (!item) return;
+
+                // Load brand info
+                document.getElementById('brandTone').value = item.brandInfo.tone;
+                document.getElementById('brandMedia').value = item.brandInfo.media;
+                document.getElementById('brandGoal').value = item.brandInfo.goal;
+                document.getElementById('brandAudience').value = item.brandInfo.audience;
+
+                // Load result
+                this.currentAnalysis = item.result;
+                document.getElementById('emptyState').classList.add('hidden');
+                document.getElementById('loadingState').classList.add('hidden');
+                document.getElementById('resultArea').classList.remove('hidden');
+                document.getElementById('resultContent').innerHTML = this.markdownToHtml(item.result);
+            },
+
+            deleteHistoryItem(index) {
+                if (!confirm('确定要删除这条记录吗？')) return;
+
+                this.history.splice(index, 1);
+                this.saveData();
+                this.renderHistory();
+            },
+
+            clearHistory() {
+                if (!confirm('确定要清空所有历史记录吗？此操作不可恢复。')) return;
+
+                this.history = [];
+                this.saveData();
+                this.renderHistory();
+            },
+
+            // UI Toggles
+            toggleConfigPanel() {
+                const panel = document.getElementById('configPanel');
+                panel.classList.toggle('hidden');
+            },
+
+            showApiPanel() {
+                const panel = document.getElementById('configPanel');
+                panel.classList.remove('hidden');
+            },
+
+            toggleSettings() {
+                this.showApiPanel();
+            },
+
+            showHelp() {
+                const modal = document.getElementById('helpModal');
+                modal.classList.toggle('hidden');
+            },
+
+            // Prompt Editor
+            togglePromptModal() {
+                const modal = document.getElementById('promptModal');
+                modal.classList.toggle('hidden');
+
+                if (!modal.classList.contains('hidden')) {
+                    this.switchPromptTab('system');
+                }
+            },
+
+            switchPromptTab(tab) {
+                // Update tab styles
+                document.getElementById('tab-system').className = tab === 'system'
+                    ? 'w-full text-left px-3 py-2 rounded-lg text-sm font-medium bg-emerald-50 text-emerald-700'
+                    : 'w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50';
+
+                document.getElementById('tab-format').className = tab === 'format'
+                    ? 'w-full text-left px-3 py-2 rounded-lg text-sm font-medium bg-emerald-50 text-emerald-700'
+                    : 'w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50';
+
+                // Update content
+                const editor = document.getElementById('promptEditor');
+                editor.dataset.currentTab = tab;
+                editor.value = tab === 'system' ? this.systemPrompt : this.formatTemplate;
+            },
+
+            savePrompt() {
+                const editor = document.getElementById('promptEditor');
+                const tab = editor.dataset.currentTab;
+
+                if (tab === 'system') {
+                    this.systemPrompt = editor.value;
+                } else {
+                    this.formatTemplate = editor.value;
+                }
+
+                this.saveData();
+                alert('保存成功');
+            },
+
+            resetPrompt() {
+                const editor = document.getElementById('promptEditor');
+                const tab = editor.dataset.currentTab;
+
+                if (confirm('确定要恢复默认提示词吗？')) {
+                    if (tab === 'system') {
+                        this.systemPrompt = DEFAULT_SYSTEM_PROMPT;
+                        editor.value = DEFAULT_SYSTEM_PROMPT;
+                    } else {
+                        this.formatTemplate = DEFAULT_FORMAT_TEMPLATE;
+                        editor.value = DEFAULT_FORMAT_TEMPLATE;
+                    }
+
+                    this.saveData();
+                }
+            }
+        };
+
+        // Initialize app on load
+        document.addEventListener('DOMContentLoaded', () => {
+            app.init();
+        });
+    </script>
+</body>
+</html>
