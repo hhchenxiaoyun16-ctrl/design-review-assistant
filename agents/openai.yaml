@@ -1,0 +1,7 @@
+interface:
+  display_name: "Category Openplan"
+  short_description: "Build reusable Chinese category analysis and open-plan proposals"
+  default_prompt: "Use $category-openplan to analyze a new category from project background through market, competitor, user, strategy, planning, and final 开品方案整合."
+
+policy:
+  allow_implicit_invocation: true
