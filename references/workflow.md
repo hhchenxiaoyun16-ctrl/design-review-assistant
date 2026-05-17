@@ -1,8 +1,8 @@
 # Workflow
 
-## 1. Canonical folder map
+## 1. 标准目录
 
-Use this structure as the default project skeleton:
+默认使用以下目录结构：
 
 ```text
 01-项目背景
@@ -14,172 +14,172 @@ Use this structure as the default project skeleton:
 07-方案整合
 ```
 
-If the workspace already contains equivalent folders, reuse them. If not, create them.
+如果工作区已有等价目录，直接复用；没有则创建。
 
-## 2. Stage-by-stage mission
+## 2. 各阶段任务
 
 ### 01-项目背景
 
-Clarify:
+要澄清：
 
-- brand identity
-- current users
-- channel strengths
-- why the new category is being considered
-- what kind of decision the project is trying to support
+- 品牌是谁
+- 当前用户是谁
+- 现有渠道优势是什么
+- 为什么考虑这个新品类
+- 这个项目最终要支持什么决策
 
-Output goal:
+输出目标：
 
-- a concise problem framing document
-- the constraints the later analysis must obey
+- 一份清晰的问题定义文档
+- 一组后续分析必须遵守的约束
 
 ### 02-市场分析
 
-Core question:
+核心问题：
 
-- Is the category big or sharp enough to justify entry
+- 这个机会够不够大，或者够不够尖，值得进入吗
 
-Must cover as available:
+尽可能覆盖：
 
-- market size
-- growth
-- category structure
-- channel migration
-- pricing structure
-- policy or standards
+- 市场规模
+- 增长速度
+- 品类结构
+- 渠道迁移
+- 价格带结构
+- 政策或行业标准
 
-Output goal:
+输出目标：
 
-- not “the market is large”
-- but “which specific market wedge is worth taking, and why”
+- 不是“市场很大”
+- 而是“哪个细分切口值得打，为什么”
 
 ### 03-竞品分析
 
-Core question:
+核心问题：
 
-- What standard is already defined, and what gap is still open
+- 行业标准已经被谁定义，还有什么缺口没被占住
 
-Must clarify:
+必须澄清：
 
-- who the real competitors are
-- who defines user expectations
-- who owns professional trust
-- which product language is overused
-- which task is still underserved
+- 真正的竞争对手是谁
+- 谁在定义用户预期
+- 谁掌握专业信任
+- 哪些表达已经被说烂
+- 哪个任务还没有被服务好
 
-Output goal:
+输出目标：
 
-- identify the competitive contradiction
-- identify what cannot be won by imitation
+- 找到竞争矛盾
+- 找到不能靠模仿取胜的部分
 
 ### 04-用户分析
 
-Core question:
+核心问题：
 
-- What job is the user actually hiring the product to do
+- 用户真正雇这个产品来完成什么任务
 
-Must clarify:
+必须澄清：
 
-- who buys
-- who uses
-- who influences
-- what moment triggers purchase
-- what pain is strongest
-- what barriers block trial or repeat
+- 谁买
+- 谁用
+- 谁影响
+- 什么时刻触发购买
+- 最大痛点是什么
+- 什么障碍阻碍首购和复购
 
-Output goal:
+输出目标：
 
-- define the narrowest, highest-pain target user and scene
+- 定义最窄、最痛、最值得优先服务的人群与场景
 
 ### 05-产品策略
 
-Core question:
+核心问题：
 
-- Where should the brand enter, and where should it not
+- 品牌应该从哪里切入，又不应该从哪里切入
 
-Must clarify:
+必须澄清：
 
-- target user priority
-- target scene priority
-- value variable priority
-- strategic wedge
-- reasons this brand can win
-- which strategic paths to reject
+- 目标人群优先级
+- 目标场景优先级
+- 价值变量优先级
+- 战略切口
+- 品牌为什么有机会赢
+- 哪些战略路径要明确放弃
 
-Output goal:
+输出目标：
 
-- one chosen direction with explicit tradeoffs
+- 一个带清晰取舍的主方向
 
 ### 06-产品策划
 
-Core question:
+核心问题：
 
-- What exact product should be built
+- 到底要做一个什么样的产品
 
-Must clarify:
+必须澄清：
 
-- positioning word
-- one-sentence value proposition
-- user translation
-- 3 core selling points
-- 3-5 named functional assets
-- RTB structure
-- draft parameter ranges
-- testing priorities
-- risk points
+- 定位词
+- 一句话价值主张
+- 用户可感知的翻译
+- 3 个核心卖点
+- 3-5 个命名功能资产
+- RTB 结构
+- 参数建议范围
+- 测试优先级
+- 主要风险点
 
-Output goal:
+输出目标：
 
-- a product-definition document that engineering, design, marketing, and leadership can all use
+- 一份研发、设计、营销、老板都能直接接住的产品定义文档
 
 ### 07-方案整合
 
-Core question:
+核心问题：
 
-- How do all prior conclusions become one mature open-plan proposal
+- 如何把前面所有结论组织成一份成熟的开品方案
 
-Must do:
+必须做到：
 
-- integrate the strongest market, competitor, user, strategy, and planning conclusions
-- reorganize them around a clear decision chain
-- sound like a proposal to leadership, not a recap of research files
+- 整合市场、竞品、用户、策略、策划中的最强结论
+- 围绕清晰的决策链重组材料
+- 写成给老板或管理层看的提案，而不是资料回顾
 
-The final line should feel like:
+整体推进关系要形成：
 
 `机会成立 -> 切口成立 -> 产品成立 -> 推进成立`
 
-## 3. Document management rules
+## 3. 文档管理
 
-1. Keep all original files.
-2. Create new versioned markdown outputs instead of overwriting older work.
-3. Reference source files where useful, but do not turn the new document into a file index.
-4. Let later documents absorb the best earlier insights.
+1. 保留所有原始文件
+2. 新建版本化 Markdown 输出，不覆盖旧稿
+3. 可以引用源文件，但不要把新文档写成文件索引
+4. 让后续文档主动吸收前序高价值结论
 
-## 4. Writing rhythm for proposal-style outputs
+## 4. 提案写作节奏
 
-Use this page rhythm for long-form open-plan writing:
+长篇开品方案建议采用以下页节奏：
 
-- one page, one judgment
-- one sharp title
-- one core statement
-- one or two explanatory paragraphs
-- three to five support points
-- one closing implication or next action
+- 一页一个判断
+- 一个锋利标题
+- 一句核心结论
+- 一到两段展开
+- 三到五个支撑点
+- 最后落一个含义或下一步动作
 
-For mature proposal tone:
+成熟提案的写法应当：
 
-- make the directory itself feel like a story
-- make transitions feel intentional
-- keep information dense, but breathable
-- do not flatten every page to the same length
+- 让目录本身像一条故事线
+- 让转场看起来是有推进关系的
+- 保持信息密度，但留出阅读呼吸感
+- 不把所有页写成同样长度
 
-## 5. Decision sieve
+## 5. 内容筛选原则
 
-Keep content that does at least one of these:
+优先保留能做到以下任一项的内容：
 
-- strengthens the opportunity judgment
-- sharpens the wedge choice
-- clarifies the product definition
-- reduces launch or validation risk
+- 强化机会判断
+- 锐化切口选择
+- 澄清产品定义
+- 降低上市或验证风险
 
-Remove content that only proves “analysis was done”.
+删掉那些只能证明“做过分析”，却不能帮助决策的内容。

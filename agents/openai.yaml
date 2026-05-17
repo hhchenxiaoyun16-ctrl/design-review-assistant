@@ -1,7 +1,7 @@
 interface:
-  display_name: "Category Openplan"
-  short_description: "Build reusable Chinese category analysis and open-plan proposals"
-  default_prompt: "Use $category-openplan to analyze a new category from project background through market, competitor, user, strategy, planning, and final 开品方案整合."
+  display_name: "产品开发"
+  short_description: "复用中文开品分析链路，输出从项目背景到方案整合的完整决策文档。"
+  default_prompt: "使用 $product-development，围绕项目背景、市场、竞品、用户、策略、策划与方案整合，完成一套可直接用于立项和开品推进的中文分析输出。"
 
 policy:
   allow_implicit_invocation: true

@@ -1,31 +1,31 @@
 # Lisp Prompts
 
-Use Lisp style when the user asks for a reusable prompt system, a stable analysis generator, or a portable methodology.
+当用户要求把方法固定成可复用提示词系统、稳定分析生成器或可迁移的方法模板时，使用 Lisp 形式。
 
-## 1. Design principles to preserve
+## 1. 需要保留的设计原则
 
-- Start from first principles, not surface categories.
-- Build a strong role and value ordering before giving tasks.
-- Encode workflow as explicit stages.
-- Constrain output interface hard enough that the result is reusable.
-- Keep the prompt generic enough to port to other categories.
+- 从第一性原理出发，而不是从表面品类词出发
+- 先立角色和价值排序，再下任务
+- 把工作流编码成明确阶段
+- 输出界面要足够清晰，便于长期复用
+- 提示词要足够通用，可以迁移到别的品类
 
-## 2. Recommended prompt layers
+## 2. 推荐的提示词层级
 
-When writing a reusable Lisp prompt, keep these layers:
+写可复用 Lisp 提示词时，优先保留这些层：
 
-1. function name and mission
-2. role / anchor
-3. core beliefs
-4. value ordering
-5. questions to answer
-6. workflow / algorithm
-7. evidence fusion rules
-8. output interface
-9. style constraints
-10. startup line
+1. 函数名与使命
+2. 角色与锚点
+3. 核心信念
+4. 价值排序
+5. 必须回答的问题
+6. 工作流 / 算法
+7. 证据融合规则
+8. 输出界面
+9. 风格约束
+10. 启动语
 
-## 3. Reusable skeleton
+## 3. 通用骨架
 
 ```lisp
 (defun 品类分析整合器 (前序资料 品类信息)
@@ -82,16 +82,16 @@ When writing a reusable Lisp prompt, keep these layers:
     "请基于我提供的资料，为该品类输出一套可直接用于后续立项、策划与开品推进的分析与方案。"))
 ```
 
-## 4. Open-plan prompt upgrade points
+## 4. 开品方案强化点
 
-For `07-方案整合`, strengthen these constraints:
+如果是给 `07-方案整合` 固化提示词，需要额外加重这些约束：
 
-- absorb the best conclusions from all earlier stages
-- produce long-form proposal density, not a short outline
-- use a page rhythm suitable for a `28-42 page` deck script
-- write in a commercially mature Chinese proposal tone
-- ensure the final page only closes four things:
-  - entry direction
-  - core product definition
-  - strongest differentiation
-  - next move
+- 必须吸收前面所有阶段的最强结论
+- 要输出长篇提案密度，而不是短提纲
+- 写作节奏要适配 `28-42 页` 的 deck script
+- 中文语气要成熟、商业化、可汇报
+- 最后一页只收束四件事：
+  - 进入方向
+  - 核心产品定义
+  - 最强差异化
+  - 下一步动作

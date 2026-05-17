@@ -1,23 +1,32 @@
 ---
-name: category-openplan
-description: Reusable Chinese workflow for turning any product category into a full analysis stack and final open-plan proposal. Use when the user gives a new category or product direction and wants structured outputs across project background, market analysis, competitor analysis, user analysis, product strategy, product planning, and final 开品方案整合. Also use when Codex needs to write or refine Lisp-style prompts that produce these documents with strong first-principles structure, evidence fusion, and proposal-style expression.
+name: product-development
+description: 固化中文产品开发与开品分析工作流。当用户给出新品类、产品方向、品牌延展机会，或要求输出项目背景、市场分析、竞品分析、用户分析、产品策略、产品策划、方案整合时使用。也用于把这套方法沉淀为可复用提示词、Lisp 提示系统或长期可调用 skill。
 ---
 
-# Category Openplan
+# Product Development
 
-Build a reusable, Chinese-language category analysis workflow that can be reapplied to other categories without changing the underlying method.
+将“项目背景 -> 市场 -> 竞品 -> 用户 -> 策略 -> 策划 -> 方案整合”固化为一套可重复调用的中文开品工作流。
 
-## Core stance
+## 适用时机
 
-- Treat the job as decision support, not information dumping.
-- Push every stage toward a product-definition decision.
-- Prefer `deep > broad`, `structure > accumulation`, `integration > parallel summaries`.
-- Write like a mature proposal, not like a meeting memo or a research appendix.
-- Preserve old files and create new versioned outputs instead of overwriting historical analysis.
+当用户出现以下需求时启用本 skill：
 
-## Use this workflow
+- 要做一个新类目、新产品方向或品牌延展判断
+- 已有前序调研资料，需要继续收束为策略、策划或开品方案
+- 想把当前项目的方法论固定成 prompt、Lisp 提示词或 skill
+- 希望输出能直接用于立项会、评审会、老板汇报或研发 brief
 
-When a user gives a new category, run the analysis in this order unless they explicitly ask for only one stage:
+## 核心立场
+
+- 把工作当成`决策支持`，不是资料堆砌
+- 所有阶段都要向`产品定义`和`推进动作`收束
+- 优先`深度 > 广度`、`结构 > 累积`、`融合 > 并列`
+- 语言要像成熟提案，不像会议纪要或调研摘录
+- 保留历史版本，新建版本化输出，不覆盖旧稿
+
+## 执行顺序
+
+除非用户明确只做单阶段，否则按以下顺序推进：
 
 1. `01-项目背景`
 2. `02-市场分析`
@@ -27,66 +36,65 @@ When a user gives a new category, run the analysis in this order unless they exp
 6. `06-产品策划`
 7. `07-方案整合`
 
-If the workspace does not already have this structure, create it.
+如果工作区没有这套目录，先创建标准结构。命名时每阶段生成一份新的 Markdown 文件，并带清晰日期或版本后缀。
 
-For file naming, output one new markdown file per stage with a clear version/date suffix. Keep all prior drafts.
+做完整链路时，先读 [references/workflow.md](references/workflow.md)。  
+当用户要求“固定成提示词 / Lisp / skill”时，再读 [references/lisp-prompts.md](references/lisp-prompts.md)。
 
-Read [references/workflow.md](references/workflow.md) before doing the full chain.
-Read [references/lisp-prompts.md](references/lisp-prompts.md) when the user asks for prompt solidification, reusable prompt systems, or Lisp-format prompts.
+## 必须遵守的规则
 
-## Required operating rules
+1. 涉及外部判断时，明确区分`已知事实`、`合理推断`、`待验证假设`
+2. 只要任务依赖现实世界信息，就优先使用当前、可核查的数据与来源
+3. 不按源文件目录平铺复述，要围绕当前决策重新组织材料
+4. 每一阶段只回答一个核心问题，且要把结论推向下一阶段
+5. 后续文档必须吸收前序高价值结论，而不是把它们当附件挂上去
 
-1. Separate `已知事实`, `合理推断`, and `待验证假设` whenever external judgment is involved.
-2. Use current, checkable public data for market, competitor, user-trend, and channel-trend claims when the task requires real-world analysis.
-3. Do not restate source documents chapter by chapter. Reorganize them around the decision that needs to be made.
-4. Let each stage answer one core question:
-   - Market: is the opportunity real
-   - Competitor: where is the gap
-   - User: what exact task/pain drives purchase
-   - Strategy: what is the right entry wedge
-   - Planning: what exact product should be built
-   - Open-plan: why this path, why now, why us, what next
-5. Make every later stage absorb the best conclusions from earlier stages instead of treating them as separate attachments.
+## 阶段问题定义
 
-## Output contract
+- 市场分析：这个机会是否真实存在，值不值得进
+- 竞品分析：行业标准已被谁定义，还有什么缺口没被占住
+- 用户分析：用户真正雇这个产品解决什么任务，最强痛点在哪
+- 产品策略：该品牌应该从哪里切入，又该明确放弃什么
+- 产品策划：到底要定义一个什么产品，靠什么卖点成立
+- 方案整合：为什么这条路径成立，为什么是现在，为什么是这个品牌
 
-For a full-chain request, the final deliverable should make a team capable of answering:
+## 输出要求
 
-- Is this category worth entering
-- Which wedge is best
-- Why this brand has a right to win
-- What product definition should be chosen
-- What claims, structures, and tests matter first
+完整链路最终应让团队能回答：
 
-For `07-方案整合`, aim for a proposal-length document with clear page rhythm. A good default is a long-form deck script equivalent to roughly `28-42 pages`, where each page carries one judgment, one expansion, and a few supporting points.
+- 这个品类值不值得做
+- 最应该打哪个切口
+- 为什么这个品牌有机会赢
+- 这次该定义一个什么产品
+- 优先验证什么、优先避免什么
 
-## Writing standard
+`07-方案整合`默认按`28-42 页长篇提案脚本`的密度去写。每页最好只承载一个判断，再配一段展开和若干支撑点。
 
-- Use Chinese.
-- Prefer complete paragraphs over bullet dumps.
-- Keep section titles sharp and proposal-like.
-- Make the language readable, mature, and commercially useful.
-- Avoid empty phrases such as “市场很大”“需求旺盛”“值得布局” unless they are immediately proved and translated into a decision.
+## 写作标准
 
-## Prompt solidification mode
+- 使用中文
+- 优先完整段落，而不是机械堆 bullet
+- 标题要短、准、像提案
+- 语气成熟、克制、可商用
+- 避免“市场很大”“需求旺盛”“值得布局”这类空话，除非立刻被证明并转化为判断
 
-When the user asks to “固定成一个提示词” or “改成 skill / prompt system”, do not just summarize the methodology.
+## 固化模式
 
-Do this instead:
+当用户要求把当前方法固定成提示词、Lisp 或 skill 时，不要只总结方法论，要这样做：
 
-1. Distill the invariant method from the current project.
-2. Remove category-specific nouns where possible and convert them into slots.
-3. Preserve the strongest structure, value ordering, and output interface.
-4. If the user wants a prompt, output it in Lisp format.
-5. If the user wants a skill, embed the workflow in this skill and keep reusable prompt skeletons in references.
+1. 抽取当前项目里可复用的方法骨架
+2. 尽量去掉具体品类名，改成可替换槽位
+3. 保留最强的结构、价值排序与输出界面
+4. 如果用户要 prompt，输出 Lisp 版本
+5. 如果用户要 skill，把工作流沉淀到本 skill，并把可复用模板放进 references
 
-## Startup line
+## 启动方式
 
-When invoked for a new category, start by identifying:
+每次被调用后，先识别：
 
-- category name
-- brand context
-- desired analysis depth
-- whether the user wants the full chain or only specific stages
+- 品类名称
+- 品牌背景
+- 分析深度
+- 是做全链路还是只做某几个阶段
 
-Then execute the relevant workflow.
+然后再进入对应流程。
